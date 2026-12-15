@@ -1,0 +1,50 @@
+[
+  {
+    "id": "album-0",
+    "title": "Portraits",
+    "category": "Portraits",
+    "photos": []
+  },
+  {
+    "id": "album-1",
+    "title": "Education",
+    "category": "Education",
+    "photos": []
+  },
+  {
+    "id": "album-2",
+    "title": "Music",
+    "category": "Music",
+    "photos": []
+  },
+  {
+    "id": "album-3",
+    "title": "Leadership",
+    "category": "Leadership",
+    "photos": []
+  },
+  {
+    "id": "album-4",
+    "title": "Community",
+    "category": "Community",
+    "photos": []
+  },
+  {
+    "id": "album-5",
+    "title": "Events",
+    "category": "Events",
+    "photos": []
+  },
+  {
+    "id": "album-6",
+    "title": "Projects",
+    "category": "Projects",
+    "photos": []
+  },
+  {
+    "id": "album-7",
+    "title": "Media & Interviews",
+    "category": "Media & Interviews",
+    "photos": []
+  }
+]
