@@ -3,7 +3,13 @@
     "id": "album-0",
     "title": "Portraits",
     "category": "Portraits",
-    "photos": []
+    "photos": [
+      {
+        "id": "c6538d1a-2720-4673-8d5e-75d284b876e9",
+        "src": "media/gallery-8b39bf7c-e243-42c1-b75a-d15ccc9a87bf.webp",
+        "caption": "sddefault"
+      }
+    ]
   },
   {
     "id": "album-1",
