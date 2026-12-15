@@ -58,7 +58,7 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
 let bioData=null,bioSha='',bioLoaded=false,bioDirty=false,bioSaving=false;
 function bioMessage(t,err){$('bio-status').textContent=t;$('bio-status').className='status '+(err?'error':'good');}
 function bioDecode(s){return new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\\s/g,'')),c=>c.charCodeAt(0)));}
-function bioSafeUrl(s,allowRelative){s=String(s||'').trim();if(!s)return '';if(allowRelative&&(/^(#|\\.?\\.?\\/|[a-zA-Z0-9_-]+\\.html$|media\\/[a-zA-Z0-9._-]+$)/.test(s)))return s;try{const u=new URL(s);if(u.protocol==='https:'||u.protocol==='mailto:'||u.protocol==='tel:')return u.href;}catch{}throw Error('Use a valid HTTPS link'+(allowRelative?', email/phone link or website-relative path.':'.'));}
+function bioSafeUrl(s,allowRelative){s=String(s||'').trim();if(!s)return '';if(allowRelative&&(/^(#|\\.?\\.?\\/|[a-zA-Z0-9_-]+\\.html$|media\\/[a-zA-Z0-9._-]+$|[a-zA-Z0-9_-]+\\.(webp|png|jpe?g)$)/.test(s)))return s;try{const u=new URL(s);if(u.protocol==='https:'||u.protocol==='mailto:'||u.protocol==='tel:')return u.href;}catch{}throw Error('Use a valid HTTPS link'+(allowRelative?', email/phone link or website-relative path.':'.'));}
 function bioClean(html){
  const doc=new DOMParser().parseFromString('<div>'+String(html||'')+'</div>','text/html'),root=doc.body.firstElementChild;
  const allowed=new Set(['P','STRONG','B','EM','I','U','UL','OL','LI','H3','H4','BLOCKQUOTE','CITE','A','TABLE','THEAD','TBODY','TR','TH','TD','DIV','SPAN','BR','HR']);
