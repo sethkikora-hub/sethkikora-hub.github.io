@@ -57,7 +57,7 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
 // Biography editor: reads and publishes the structured public biography.
 let bioData=null,bioSha='',bioLoaded=false,bioDirty=false,bioSaving=false;
 function bioMessage(t,err){$('bio-status').textContent=t;$('bio-status').className='status '+(err?'error':'good');}
-function bioDecode(s){return new TextDecoder().decode(Uint8Array.from(atob(String(s).split(' ').join('').split('\n').join('').split('\r').join('')),c=>c.charCodeAt(0)));}
+function bioDecode(s){const clean=String(s).split(' ').join('').split(String.fromCharCode(10)).join('').split(String.fromCharCode(13)).join('');return new TextDecoder().decode(Uint8Array.from(atob(clean),c=>c.charCodeAt(0)));}
 function bioSafeUrl(s,allowRelative){s=String(s||'').trim();if(!s)return '';if(allowRelative){if(s[0]==='#'||s.startsWith('./')||s.startsWith('../')||s.startsWith('/')||s.startsWith('media/'))return s;const low=s.toLowerCase();if(['.html','.webp','.png','.jpg','.jpeg'].some(ext=>low.endsWith(ext))&&!s.includes('://'))return s;}try{const u=new URL(s);if(u.protocol==='https:'||u.protocol==='mailto:'||u.protocol==='tel:')return u.href;}catch{}throw Error('Use a valid HTTPS link'+(allowRelative?', email/phone link or website-relative path.':'.'));}
 function bioClean(html){
  const doc=new DOMParser().parseFromString('<div>'+String(html||'')+'</div>','text/html'),root=doc.body.firstElementChild;
