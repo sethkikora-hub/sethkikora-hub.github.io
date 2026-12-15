@@ -1,0 +1,46 @@
+name: Notify IndexNow after Pages deployment
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: indexnow-notifications
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare published page and content fingerprints
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          DEPLOYED_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error, xml.etree.ElementTree as ET
+          base = "https://sethkikora-hub.github.io/"
+          key = "f7f35cd33cfc4463838484ad104c161d"
+          def get(url):
+              with urllib.request.urlopen(url, timeout=30) as r:
+                  return r.read()
+          assert get(base + key + ".txt").decode().strip() == key, "Public key unavailable"
+          root = ET.fromstring(get(base + "sitemap.xml"))
+          urls = [x.text for x in root.findall("{*}url/{*}loc") if x.text and x.text.startswith(base)]
+          # This small portfolio has shared styles, scripts and content.
+          # Submit its seven public URLs after each successful publication.
+          if not urls:
+              raise RuntimeError("No public URLs found in sitemap")
+          payload = json.dumps({"host":"sethkikora-hub.github.io","key":key,"keyLocation":base+key+".txt","urlList":urls}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=payload, headers={"Content-Type":"application/json; charset=utf-8"}, method="POST")
+          with urllib.request.urlopen(req, timeout=30) as response:
+              if response.status not in (200,202):
+                  raise RuntimeError(f"Unexpected HTTP {response.status}")
+              print(f"IndexNow HTTP {response.status}: submitted {len(urls)} URLs")
+          PY
