@@ -51,19 +51,24 @@ function render(data){
   tocItems.push({id:s.id,title:s.title,sub:subs});
  });
  const ref=data.references||{};
- const refBody=document.createElement('div');refBody.innerHTML=clean(ref.noteHtml);
+ const refSec=makeSection('references',ref.title||'References',ref.iconHtml,ref.noteHtml);
+ const refBody=refSec.querySelector('.bio-managed-content');
  if((ref.items||[]).length){
   const list=document.createElement('ol');list.className='bio-reference-list';
   ref.items.forEach((r,i)=>{
    const li=document.createElement('li');li.id='reference-'+(i+1);
-   const title=document.createElement('strong');title.textContent=r.title||'Untitled reference';li.append(title);
-   if(r.publisher){const pub=document.createElement('span');pub.textContent=' — '+r.publisher;li.append(pub);}
-   if(r.note){const p=document.createElement('p');p.textContent=r.note;li.append(p);}
-   if(r.url){const a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open source ↗';li.append(a);}
+   const title=String(r.title||'Untitled reference');
+   if(/^https?:\/\//i.test(r.url||'')){
+    const a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='"'+title+'"';li.append(a);
+    const ext=document.createElement('span');ext.className='ref-external';ext.setAttribute('aria-hidden','true');ext.textContent=' ↗';li.append(ext);
+   }else li.append(document.createTextNode(title));
+   if(r.publisher){const pub=document.createElement('cite');pub.textContent=r.publisher;li.append(document.createTextNode('. '),pub);}
+   if(r.note)li.append(document.createTextNode('. '+r.note));
    list.append(li);
-  });refBody.append(list);
+  });
+  refBody.append(list);
  }
- article.append(makeSection('references',ref.title||'References and source notes',ref.iconHtml,refBody.innerHTML));
+ article.append(refSec);
  const linkData=data.links||{};const ul=document.createElement('ul');ul.className='external-list';
  (linkData.items||[]).forEach(l=>{const li=document.createElement('li');const a=document.createElement('a');a.href=l.url||'#';a.textContent=(l.label||'External link')+' ↗';a.target='_blank';a.rel='noopener noreferrer';li.append(a);ul.append(li);});
  article.append(makeSection('links',linkData.title||'External links',linkData.iconHtml,ul.outerHTML));
@@ -85,6 +90,6 @@ function render(data){
   row.append(dt,dd);dl.append(row);
  });
 }
-const style=document.createElement('style');style.textContent='.bio-reference-list{padding-left:24px;margin:16px 0}.bio-reference-list li{padding:10px 0;border-bottom:1px solid #e6d7c7}.bio-reference-list li p{margin:5px 0}.bio-reference-list a{display:inline-block;margin-top:5px}.wiki-toc .toc-link span{font-size:11px;letter-spacing:.08em;min-width:20px;color:#8b2a1f}.bio-managed-content h3,.bio-managed-content h4{scroll-margin-top:100px}';document.head.append(style);
+const style=document.createElement('style');style.textContent='#references .chapter-body{min-width:0}#references .bio-managed-content{font-size:.88em;line-height:1.55;container-type:inline-size}#references .bio-reference-list{columns:2 240px;column-gap:28px;padding-left:25px;margin:12px 0 0}#references .bio-reference-list li{break-inside:avoid;padding:0 0 7px;margin:0;overflow-wrap:anywhere}#references .bio-reference-list a{color:#23568c;text-decoration:none}#references .bio-reference-list a:hover,#references .bio-reference-list a:focus-visible{text-decoration:underline}#references .bio-reference-list cite{font-size:inherit;font-style:italic}#references .ref-external{color:#23568c;font-size:.85em}#references h2{border-bottom:1px solid #d9cbb9;padding-bottom:8px}.wiki-toc .toc-link span{font-size:11px;letter-spacing:.08em;min-width:20px;color:#8b2a1f}.bio-managed-content h3,.bio-managed-content h4{scroll-margin-top:100px}';document.head.append(style);
 fetch('biography-data.json?v=1',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Biography data unavailable');return r.json();}).then(render).catch(e=>console.warn('Using the saved biography page while the editable biography data is unavailable.',e));
 })();
